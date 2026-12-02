@@ -1,0 +1,12 @@
+{% extends 'students/base.html' %}
+
+{% block content %}
+	<h1>Удалить пост</h1>
+	<p1>Это действи отменить нельзя</p1>
+
+	<form method="post">
+		{% csrf_token %}
+		<button type="submit">Да, удалить</button>
+		<a href="{% url 'post_detail' post.pk%}">Отмена</a>
+	</form>
+{% endblock %}

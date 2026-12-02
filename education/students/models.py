@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 
 class Category(models.Model):
@@ -33,6 +34,15 @@ class Post(models.Model):
                                 blank=True,
                                 related_name='posts',)
     tags = models.ManyToManyField(Tag, verbose_name='Теги', blank=True, related_name='posts')
+
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        verbose_name='Автор',
+        on_delete=models.CASCADE,
+        related_name='posts',
+        null=True,
+        blank=True,
+    )
 
     class Meta:
         ordering = ['-created_at']

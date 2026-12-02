@@ -3,6 +3,10 @@
 {% block title %}{{ post.title }}{% endblock %}
 
 {% block content %}
+{% if user == post.author %}
+    <a href="{% url 'post_edit' post.pk %}">Редактировать</a>
+    <a href="{% url 'post_delete' post.pk %}">Удалить</a>
+{% endif %}
 		<p1>Просмотрено {{ post.views }} раз</p1>
     <h1>{{ post.title }}</h1>
     <small>{{ post.created_at|date:"d.m.Y H:i" }}</small>
