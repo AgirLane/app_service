@@ -7,12 +7,37 @@ from django.core.exceptions import PermissionDenied
 from django.db.models import F
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
+from django.views.generic import ListView
 from .forms import PostForm, RegisterForm
 from .models import Post, Category
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
+def profile(request, username):
+    profile_user = get_object_or_404(User, username=username)
+    posts = (profile_user.posts
+             .filter(is_published=True)
+             .select_related('category')
+             .prefetch_related('tags'))
+    return render(request, 'students/profile.html', {
+        'profile_user': profile_user,
+        'posts': posts,
+    })
+
+class PostListView(ListView):
+    model = Post
+    template_name = 'blog/home.html'
+    context_object_name = 'posts'
+
+    def get_queryset(self):
+        return (Post.objects
+                .filter(is_published=True)
+                .select_related('category', 'author')
+                .prefetch_related('tags'))
 
 
 def home(request):
-
     posts = (Post.objects.filter(is_published='True')
                                 .select_related('category', 'author')
                                 .prefetch_related('tags'))

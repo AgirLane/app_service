@@ -1,10 +1,15 @@
 from django import forms
+from django.conf import settings
+
 from .models import Post
 from django.contrib.auth.forms import UserCreationForm
 
 
 class RegisterForm(UserCreationForm):
-    pass
+    email = forms.EmailField(label='Email', required=True)
+
+    class Meta(UserCreationForm.Meta):
+        fields = ['username', 'email']
 
 
 class PostForm(forms.ModelForm):
