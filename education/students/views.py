@@ -1,13 +1,12 @@
 from datetime import date
 from urllib import request
-
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import F
 from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
-from django.views.generic import ListView
+from django.views.generic import ListView, DetailView
 from .forms import PostForm, RegisterForm
 from .models import Post, Category
 from django.contrib.auth import get_user_model
@@ -26,8 +25,9 @@ def profile(request, username):
     })
 
 class PostListView(ListView):
+    paginate_by = 5
     model = Post
-    template_name = 'blog/home.html'
+    template_name = 'students/home.html'
     context_object_name = 'posts'
 
     def get_queryset(self):
@@ -37,12 +37,36 @@ class PostListView(ListView):
                 .prefetch_related('tags'))
 
 
-def home(request):
-    posts = (Post.objects.filter(is_published='True')
-                                .select_related('category', 'author')
-                                .prefetch_related('tags'))
+class CategoryPostListView(PostListView):
+    template_name = 'students/category.html'
 
-    return render(request, 'students/home.html', {'posts': posts})
+    def get_queryset(self):
+        self.category = get_object_or_404(Category, pk=self.kwargs.get('pk'))
+        return super().get_queryset().filter(category=self.category)
+
+
+    def context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['category'] = self.category
+        return context
+
+
+class ProfileView(DetailView):
+    model = User
+    template_name = 'students/profile.html'
+    context_object_name = 'profile'
+
+    def get_context_data(self, **kwargs):
+
+        context = super().get_context_data(**kwargs)
+        context['posts'] = (
+            Post.objects
+            .filter(author=self.object, is_published=True)
+            .select_related('category')
+            .prefetch_related('tags')
+        )
+
+        return context
 
 
 def post_detail(request, pk):
